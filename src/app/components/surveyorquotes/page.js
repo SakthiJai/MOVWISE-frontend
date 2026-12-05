@@ -597,6 +597,43 @@ function SurveyorquotesContent() {
   ]);
   const [filterselected, setfilterselected] = useState([]);
 
+  useEffect(() => {
+    const handoffPrefix = "movwise-survey-handoff:";
+    let handoff = null;
+    if (window.name.startsWith(handoffPrefix)) {
+      const handoffValue = window.name.slice(handoffPrefix.length);
+      window.name = "";
+
+      try {
+        handoff = JSON.parse(handoffValue);
+        if (!handoff || typeof handoff !== "object" || !handoff.getquote || !handoff.ref_no) {
+          throw new Error("Survey quote handoff data is incomplete.");
+        }
+      } catch (error) {
+        console.error("Survey quote handoff failed:", error);
+        handoff = null;
+      }
+    }
+
+    const refNumber = handoff?.ref_no || query_ref_no;
+    if (!refNumber) return;
+
+    try {
+      if (handoff?.getquote) {
+        localStorage.setItem("getquote", JSON.stringify(handoff.getquote));
+      }
+      localStorage.setItem("ref_no", String(refNumber));
+      localStorage.setItem("quote_ref_number", String(handoff?.quote_ref_number || refNumber));
+      localStorage.setItem("service", String(handoff?.service || "6"));
+      if (handoff?.guest_uuid) {
+        localStorage.setItem("guest_uuid", String(handoff.guest_uuid));
+        localStorage.setItem("logintype", String(handoff.logintype || "guest"));
+      }
+    } catch (error) {
+      console.error("Survey quote handoff failed:", error);
+    }
+  }, [query_ref_no]);
+
   async function instructquote(instructpayload) {
 
     console.log("PAYLOAD", instructpayload);
@@ -678,12 +715,12 @@ function SurveyorquotesContent() {
     const hasGuestSession =
       logintype === "guest" && Boolean(localStorage.getItem("guest_uuid"));
 
-    if (hasUserSession || hasGuestSession) {
+    if (hasUserSession || hasGuestSession || query_ref_no) {
       setuserlogin(true);
     } else {
       setShowLoginModal(true);
     }
-  }, []);
+  }, [query_ref_no]);
 
   useEffect(() => {
     if (hasCalledService.current) return;
