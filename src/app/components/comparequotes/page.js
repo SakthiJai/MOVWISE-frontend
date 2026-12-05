@@ -1041,16 +1041,16 @@ async function sendHtmlToBackend() {
 
     async function qutesdata(formData) {
       try {
-        let refNumberExist = query_ref_no || localStorage.getItem("ref_no");
+        let refNumberExist = (query_ref_no || localStorage.getItem("ref_no") || "").trim();
         console.log("Using ref number:", query_ref_no);
-        if (!refNumberExist || refNumberExist == "" || refNumberExist.trim() == "") {
+        if (!refNumberExist) {
           const response = await postData(API_ENDPOINTS.services, formData) ;
           console.log("✅ service API Response:", response?.service?.quote_ref_number);
 
           localStorage.setItem("ref_no", response?.service?.quote_ref_number);
 
           if (response.code === 200) {
-            refNumberExist = response?.service?.quote_ref_number
+            refNumberExist = response?.service?.quote_ref_number?.trim();
             setref(response?.service?.quote_ref_number);
             setquotefound(true);
           } else {
@@ -1064,9 +1064,15 @@ async function sendHtmlToBackend() {
         }
 
         setLoading(true);
+        if (!query_ref_no) {
+          router.replace(
+            `/components/comparequotes/?ref_no=${encodeURIComponent(refNumberExist)}`,
+            { scroll: false }
+          );
+        }
 
         const quoteResponse = await getData(
-          `${API_ENDPOINTS.quotesfilter}/${refNumberExist}`
+          `${API_ENDPOINTS.quotesfilter}/${encodeURIComponent(refNumberExist)}`
         );
 
         if (quoteResponse?.status === false) {
@@ -1109,7 +1115,7 @@ async function sendHtmlToBackend() {
       qutesdata(parsedData);
 
     }
-    else if (query_ref_no && query_ref_no.length > 0) {
+    else if (query_ref_no || localStorage.getItem("ref_no")) {
       setLoading(true);
       console.log("Using ref number:", query_ref_no);
       qutesdata(null);

@@ -49,18 +49,22 @@ export const API_ENDPOINTS = {
      statusupdate:`${BASE_URL}/quotes-updates-status`,
      sendinstructmail:`${BASE_URL}/sendinstructmail`,
      createsurveyor:`${BASE_URL}/createsurveyor`,       
-
      //NEW API FOR MOVWISE
      partnervalidation:`${BASE_URL}/partnervalidation`,
-
-
-
       // IMMIGRATION
-
       Immigration_category_services: `${BASE_URL}/immigration-category-services`,
       Immigration_createCompany: `${BASE_URL}/createImmigrationCompany`,
       Immigration_createUser:`${BASE_URL}/companyuserservices`,
-      Immigration_CompareQuotes: `${BASE_URL}/immigration-compare-quotes`
+      Immigration_CompareQuotes: `${BASE_URL}/immigration-compare-quotes`,
+      Immigration_quotes: `${BASE_URL}/immigration-quotes`,
+      Immigration_login: `${BASE_URL}/immigrationlogin`,
+      Immigrationgustlogin:`${BASE_URL}/immigrationgustlogin`,
+      Immigrationinstructemail:`/sendinstru${BASE_URL}/immigrationctmail`,
+
+      surveyorlogin:`${BASE_URL}/surveyorlogin`,
+      surveyorquote_mail:`${BASE_URL}/surveyorquote-mail`,
+     surveyorinstructmail:`${BASE_URL}/surveyorinstructmail`,
+
 }
   // add more endpoints here
 
@@ -92,11 +96,17 @@ export const postData = async (url, data) => {
 
     if (!response.ok) {
       console.log("❌ API Error:", result);
+      throw new Error(
+        result?.message ||
+        result?.error ||
+        `API request failed with status ${response.status}`
+      );
     }
 
     return result;
   } catch (error) {
     console.log("🚨 Network Error:", error);
+    throw error;
   }
 };
 
