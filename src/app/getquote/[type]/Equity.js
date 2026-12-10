@@ -310,6 +310,13 @@ export default function Equity() {
   };
 
   const [modalopen, setModalopen] = useState(false);
+  const [loginOnLoad, setLoginOnLoad] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("login") === "true") {
+      setLoginOnLoad(true);
+      setModalopen(true);
+    }
+  }, []);
   const [languagepreference, setlanguagepreference] = useState(" ");
   const [language, setLanguage] = useState([]);
   const [lang, setLang] = useState([
@@ -917,7 +924,7 @@ export default function Equity() {
 
         </form>
         {modalopen && (
-          <Signinmodal closeModal={closeModal}></Signinmodal>
+          <Signinmodal closeModal={closeModal} initialLogin={loginOnLoad}></Signinmodal>
         )}
         <div className="mt-12 flex justify-end gap-4">
           <button

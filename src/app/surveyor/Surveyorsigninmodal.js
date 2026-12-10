@@ -5,16 +5,16 @@ import { useRouter } from "next/navigation";
 import { v4 as uuidv4 } from "uuid";
 import { Hand, X } from "lucide-react";
 
-export default function Surveyorsigninmodal({ closeModal, partnerloginshow, onLoginSuccess, isSurveyorFlow = false, type = 1 }) {
+export default function Surveyorsigninmodal({ closeModal, partnerloginshow, onLoginSuccess, isSurveyorFlow = false, initialLogin = false, type = 1 }) {
   const router = useRouter();
   // console.log(page)
-  const [loginformshow, setloginformshow] = useState(false);
+  const [loginformshow, setloginformshow] = useState(initialLogin);
   const [loginformdata, setloginformdata] = useState({
     email: "",
     password: "",
     type: "",
   });
-  const [logintype, setlogintype] = useState();
+  const [logintype, setlogintype] = useState(initialLogin ? "user" : undefined);
   const [guestformshow, setguestformshow] = useState(false);
   const [guestformsdata, setguestformsdata] = useState({
     guest_email: "",
@@ -220,6 +220,24 @@ export default function Surveyorsigninmodal({ closeModal, partnerloginshow, onLo
   };
 
   async function createguestuser() {
+    const showLoginForExistingEmail = (message) => {
+      if (!/email.*already registered|already registered.*email/i.test(message)) {
+        return false;
+      }
+
+      setloginformdata((previous) => ({
+        ...previous,
+        email: guestformsdata.guest_email,
+        password: "",
+        type: "user",
+      }));
+      setlogintype("user");
+      setguestformshow(false);
+      setloginformshow(true);
+      setLoginError(message);
+      return true;
+    };
+
     try {
       // 1️⃣ Validate guest form
       if (!validateGuestForm()) return;
@@ -244,7 +262,8 @@ export default function Surveyorsigninmodal({ closeModal, partnerloginshow, onLo
       );
 
       if (Number(result.code) !== 200) {
-        setLoginError(result.message || "Failed to create guest user");
+        const message = result.message || "Failed to create guest user";
+        if (!showLoginForExistingEmail(message)) setLoginError(message);
         return;
       }
 
@@ -286,7 +305,8 @@ export default function Surveyorsigninmodal({ closeModal, partnerloginshow, onLo
 
     } catch (error) {
       console.error("Guest login failed:", error);
-      setLoginError("Something went wrong. Please try again.");
+      const message = error?.message || "Something went wrong. Please try again.";
+      if (!showLoginForExistingEmail(message)) setLoginError(message);
     }
   }
 

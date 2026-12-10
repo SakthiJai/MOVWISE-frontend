@@ -5,16 +5,16 @@ import { useRouter } from "next/navigation";
 import { v4 as uuidv4 } from "uuid";
 import { Hand, X } from "lucide-react";
 
-export default function Signinmodal({ closeModal, partnerloginshow, onLoginSuccess, isSurveyorFlow = false,type=1 }) {
+export default function Signinmodal({ closeModal, partnerloginshow, onLoginSuccess, isSurveyorFlow = false, initialLogin = false, type=1 }) {
   const router = useRouter();
   // console.log(page)
-  const [loginformshow, setloginformshow] = useState(false);
+  const [loginformshow, setloginformshow] = useState(initialLogin);
   const [loginformdata, setloginformdata] = useState({
     email: "",
     password: "",
     type: "",
   });
-  const [logintype, setlogintype] = useState();
+  const [logintype, setlogintype] = useState(initialLogin ? "user" : undefined);
   const [guestformshow, setguestformshow] = useState(false);
   const [guestformsdata, setguestformsdata] = useState({
     guest_email: "",

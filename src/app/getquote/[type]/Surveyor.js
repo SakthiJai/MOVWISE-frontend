@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Select from "react-select";
 import { Check } from "lucide-react";
@@ -48,7 +48,16 @@ export default function Surveyor() {
   const [showAddressLines, setShowAddressLines] = useState(false);
   const [modalopen, setModalopen] = useState(false);
   const [pendingSubmit, setPendingSubmit] = useState(false);
+  const [loginOnLoad, setLoginOnLoad] = useState(false);
   const partnerloginshow = false;
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("login") === "true") {
+      setLoginOnLoad(true);
+      setModalopen(true);
+    }
+  }, []);
+
   const closeModal = () => {
     setModalopen(false);
   };
@@ -672,6 +681,7 @@ export default function Surveyor() {
           partnerloginshow={partnerloginshow}
           onLoginSuccess={handleLoginSuccess}
           isSurveyorFlow={true}
+          initialLogin={loginOnLoad}
         />
       )}
 

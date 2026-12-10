@@ -327,6 +327,13 @@ export default function Remortage() {
   }, []);
 
   const [modalopen, setModalopen] = useState(false);
+  const [loginOnLoad, setLoginOnLoad] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("login") === "true") {
+      setLoginOnLoad(true);
+      setModalopen(true);
+    }
+  }, []);
   const [languagepreference, setlanguagepreference] = useState(" ");
   const [language, setLanguage] = useState([]);
 
@@ -951,7 +958,7 @@ export default function Remortage() {
 
         </form>
         {modalopen && (
-          <Signinmodal closeModal={closeModal} partnerloginshow={partnerloginshow}></Signinmodal>
+          <Signinmodal closeModal={closeModal} partnerloginshow={partnerloginshow} initialLogin={loginOnLoad}></Signinmodal>
         )}
         <div className="mt-12 flex justify-end gap-4">
           <button
